@@ -17,7 +17,7 @@ st.set_page_config(
 )
 
 # 비밀번호 잠금을 쓰려면 True로 변경 후 Streamlit Secrets에 APP_PASSWORD 등록
-ENABLE_PASSWORD = False
+ENABLE_PASSWORD = True
 
 
 def require_password() -> None:
