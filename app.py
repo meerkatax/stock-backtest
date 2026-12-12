@@ -7,6 +7,7 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 import yfinance as yf
+import hmac  # 파일 최상단 import 구문에 추가
 
 
 st.set_page_config(
@@ -14,6 +15,38 @@ st.set_page_config(
     page_icon="📈",
     layout="centered",
 )
+
+def require_password() -> None:
+    """앱 접속 시 비밀번호를 확인하며, 통과 전까지 아래 화면 실행을 중단합니다."""
+    if st.session_state.get("authenticated", False):
+        return
+
+    try:
+        expected_pw = str(st.secrets["APP_PASSWORD"])
+    except Exception:
+        st.error(
+            "Secrets에 APP_PASSWORD가 설정되지 않았습니다. "
+            "Streamlit Cloud의 Settings → Secrets에 비밀번호를 등록해 주세요."
+        )
+        st.stop()
+
+    st.title("🔒 백테스트 앱 로그인")
+    with st.form("login_form"):
+        entered_pw = st.text_input("비밀번호", type="password", placeholder="비밀번호 입력")
+        submitted = st.form_submit_button("접속하기", type="primary", use_container_width=True)
+
+    if submitted:
+        if hmac.compare_digest(entered_pw, expected_pw):
+            st.session_state["authenticated"] = True
+            st.rerun()
+        else:
+            st.error("비밀번호가 올바르지 않습니다.")
+
+    st.stop()
+
+
+require_password()
+
 
 KR_ETF_PREFIXES = (
     "KODEX ",
